@@ -1,0 +1,32 @@
+# Environment / secrets
+.env
+.env_ori
+.env.*.local
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+dist/
+*.egg-info/
+.eggs/
+
+# Virtual environments
+venv/
+.venv/
+env/
+ENV/
+env.bak/
+venv.bak/
+
+# Generated artifacts
+demo_results.json
+
+# Editor / OS
+.DS_Store
+.idea/
+.vscode/
+*.swp
