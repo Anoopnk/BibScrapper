@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bibliography Validator</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        h1 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .input-section {
+            margin-bottom: 30px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: bold;
+            color: #555;
+        }
+        
+        textarea {
+            width: 100%;
+            min-height: 200px;
+            padding: 15px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-family: monospace;
+            font-size: 14px;
+            resize: vertical;
+            box-sizing: border-box;
+        }
+        
+        textarea:focus {
+            border-color: #4CAF50;
+            outline: none;
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        
+        button {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            transition: background-color 0.3s;
+        }
+        
+        .btn-primary {
+            background-color: #4CAF50;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background-color: #45a049;
+        }
+        
+        .btn-secondary {
+            background-color: #2196F3;
+            color: white;
+        }
+        
+        .btn-secondary:hover {
+            background-color: #1976D2;
+        }
+        
+        .btn-secondary:disabled {
+            background-color: #ccc;
+            cursor: not-allowed;
+        }
+        
+        .loading {
+            display: none;
+            text-align: center;
+            margin: 20px 0;
+        }
+        
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #3498db;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 2s linear infinite;
+            margin: 0 auto;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .results {
+            margin-top: 30px;
+            display: none;
+        }
+        
+        .summary {
+            background: #e8f5e8;
+            padding: 20px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+        
+        .summary h3 {
+            margin-top: 0;
+            color: #2e7d32;
+        }
+        
+        .summary-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+        
+        .stat-item {
+            text-align: center;
+            padding: 10px;
+            background: white;
+            border-radius: 5px;
+            border: 1px solid #ddd;
+        }
+        
+        .stat-number {
+            font-size: 24px;
+            font-weight: bold;
+            color: #333;
+        }
+        
+        .stat-label {
+            font-size: 12px;
+            color: #666;
+            text-transform: uppercase;
+        }
+        
+        .reference-item {
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            margin-bottom: 15px;
+            overflow: hidden;
+        }
+        
+        .reference-header {
+            padding: 15px;
+            background: #f8f9fa;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .reference-title {
+            font-weight: bold;
+            color: #333;
+        }
+        
+        .status-badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+        
+        .status-validated {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .status-partial_match {
+            background: #fff3cd;
+            color: #856404;
+        }
+        
+        .status-not_found {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        
+        .status-error {
+            background: #f5c6cb;
+            color: #721c24;
+        }
+        
+        .reference-details {
+            padding: 15px;
+            display: none;
+            background: white;
+        }
+        
+        .reference-details.show {
+            display: block;
+        }
+        
+        .detail-section {
+            margin-bottom: 15px;
+        }
+        
+        .detail-section h4 {
+            margin: 0 0 10px 0;
+            color: #555;
+            font-size: 14px;
+        }
+        
+        .detail-content {
+            background: #f8f9fa;
+            padding: 10px;
+            border-radius: 3px;
+            font-family: monospace;
+            font-size: 12px;
+        }
+        
+        .issues-list {
+            list-style: none;
+            padding: 0;
+        }
+        
+        .issues-list li {
+            background: #fff3cd;
+            padding: 8px;
+            margin-bottom: 5px;
+            border-radius: 3px;
+            border-left: 4px solid #ffc107;
+        }
+        
+        .download-section {
+            margin-top: 20px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 5px;
+        }
+        
+        .download-input {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            margin-top: 10px;
+        }
+        
+        .download-input input {
+            flex: 1;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 3px;
+        }
+        
+        .error-message {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 20px 0;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📚 Bibliography Validator</h1>
+        
+        <div class="input-section">
+            <label for="bibliography">Enter your bibliography (from research papers or thesis):</label>
+            <textarea id="bibliography" placeholder="Paste your bibliography here...
+
+Example:
+Smith, J., & Doe, A. (2023). Machine Learning in Healthcare. Journal of AI Research, 15(3), 123-145.
+Johnson, B. (2022). Deep Learning Applications. Conference on Neural Networks, pp. 67-89.
+..."></textarea>
+            
+            <div class="button-group">
+                <button class="btn-primary" onclick="validateBibliography()">🔍 Validate Bibliography</button>
+                <button class="btn-secondary" id="downloadBtn" onclick="showDownloadDialog()" disabled>💾 Download Results</button>
+            </div>
+        </div>
+        
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p>Parsing and validating bibliography...</p>
+        </div>
+        
+        <div class="error-message" id="errorMessage"></div>
+        
+        <div class="results" id="results">
+            <div class="summary">
+                <h3>📊 Validation Summary</h3>
+                <div class="summary-stats" id="summaryStats"></div>
+            </div>
+            
+            <div id="referencesList"></div>
+            
+            <div class="download-section">
+                <h4>💾 Download Results</h4>
+                <p>Save the validation results to your Downloads folder:</p>
+                <div class="download-input">
+                    <input type="text" id="filename" placeholder="Enter filename (without extension)" value="bibliography_validation">
+                    <button class="btn-secondary" onclick="downloadResults()">Download JSON</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let validationResults = [];
+        
+        async function validateBibliography() {
+            const bibliography = document.getElementById('bibliography').value.trim();
+            
+            if (!bibliography) {
+                showError('Please enter a bibliography to validate.');
+                return;
+            }
+            
+            // Show loading
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('results').style.display = 'none';
+            document.getElementById('errorMessage').style.display = 'none';
+            document.getElementById('downloadBtn').disabled = true;
+            
+            try {
+                const response = await fetch('/validate', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ bibliography: bibliography })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    validationResults = data.results;
+                    displayResults(data);
+                    document.getElementById('downloadBtn').disabled = false;
+                } else {
+                    showError(data.error || 'Validation failed');
+                }
+            } catch (error) {
+                showError('Network error: ' + error.message);
+            } finally {
+                document.getElementById('loading').style.display = 'none';
+            }
+        }
+        
+        function displayResults(data) {
+            const resultsDiv = document.getElementById('results');
+            const summaryStats = document.getElementById('summaryStats');
+            const referencesList = document.getElementById('referencesList');
+            
+            // Calculate summary statistics
+            const stats = {
+                total: data.total_references,
+                validated: data.results.filter(r => r.validation_status === 'validated').length,
+                partial: data.results.filter(r => r.validation_status === 'partial_match').length,
+                notFound: data.results.filter(r => r.validation_status === 'not_found').length,
+                errors: data.results.filter(r => r.validation_status === 'error').length
+            };
+            
+            // Display summary
+            summaryStats.innerHTML = `
+                <div class="stat-item">
+                    <div class="stat-number">${stats.total}</div>
+                    <div class="stat-label">Total References</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number" style="color: #4CAF50">${stats.validated}</div>
+                    <div class="stat-label">Validated</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number" style="color: #FF9800">${stats.partial}</div>
+                    <div class="stat-label">Partial Match</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number" style="color: #F44336">${stats.notFound}</div>
+                    <div class="stat-label">Not Found</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number" style="color: #9C27B0">${stats.errors}</div>
+                    <div class="stat-label">Errors</div>
+                </div>
+            `;
+            
+            // Display individual references
+            referencesList.innerHTML = data.results.map((result, index) => {
+                const ref = result.original;
+                const title = ref.title || 'Untitled Reference';
+                const authors = ref.authors ? (Array.isArray(ref.authors) ? ref.authors.join(', ') : ref.authors) : 'Unknown Authors';
+                
+                return `
+                    <div class="reference-item">
+                        <div class="reference-header" onclick="toggleReference(${index})">
+                            <div>
+                                <div class="reference-title">${title}</div>
+                                <div style="font-size: 12px; color: #666; margin-top: 5px;">
+                                    ${authors} ${ref.year ? '(' + ref.year + ')' : ''}
+                                </div>
+                            </div>
+                            <span class="status-badge status-${result.validation_status}">
+                                ${result.validation_status.replace('_', ' ')}
+                            </span>
+                        </div>
+                        <div class="reference-details" id="details-${index}">
+                            ${generateReferenceDetails(result)}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            
+            resultsDiv.style.display = 'block';
+        }
+        
+        function generateReferenceDetails(result) {
+            let html = '';
+            
+            // Original reference
+            html += `
+                <div class="detail-section">
+                    <h4>📄 Original Reference</h4>
+                    <div class="detail-content">${JSON.stringify(result.original, null, 2)}</div>
+                </div>
+            `;
+            
+            // CrossRef match
+            if (result.crossref_match) {
+                html += `
+                    <div class="detail-section">
+                        <h4>🔍 CrossRef Match (Confidence: ${(result.confidence_score * 100).toFixed(1)}%)</h4>
+                        <div class="detail-content">
+                            <strong>Title:</strong> ${result.crossref_match.title ? result.crossref_match.title[0] : 'N/A'}<br>
+                            <strong>DOI:</strong> ${result.crossref_match.DOI || 'N/A'}<br>
+                            <strong>Published:</strong> ${result.crossref_match['published-print'] ? result.crossref_match['published-print']['date-parts'][0][0] : 'N/A'}<br>
+                            <strong>Journal:</strong> ${result.crossref_match['container-title'] ? result.crossref_match['container-title'][0] : 'N/A'}
+                        </div>
+                    </div>
+                `;
+            }
+            
+            // Issues
+            if (result.issues && result.issues.length > 0) {
+                html += `
+                    <div class="detail-section">
+                        <h4>⚠️ Issues Found</h4>
+                        <ul class="issues-list">
+                            ${result.issues.map(issue => `<li>${issue}</li>`).join('')}
+                        </ul>
+                    </div>
+                `;
+            }
+            
+            return html;
+        }
+        
+        function toggleReference(index) {
+            const details = document.getElementById(`details-${index}`);
+            details.classList.toggle('show');
+        }
+        
+        function showDownloadDialog() {
+            document.querySelector('.download-section').scrollIntoView({ behavior: 'smooth' });
+        }
+        
+        async function downloadResults() {
+            const filename = document.getElementById('filename').value.trim() || 'bibliography_validation';
+            
+            try {
+                const response = await fetch('/download', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ 
+                        results: validationResults,
+                        filename: filename
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    alert(`✅ File saved successfully to: ${data.path}`);
+                } else {
+                    showError(data.error || 'Download failed');
+                }
+            } catch (error) {
+                showError('Download error: ' + error.message);
+            }
+        }
+        
+        function showError(message) {
+            const errorDiv = document.getElementById('errorMessage');
+            errorDiv.textContent = message;
+            errorDiv.style.display = 'block';
+            setTimeout(() => {
+                errorDiv.style.display = 'none';
+            }, 5000);
+        }
+    </script>
+</body>
+</html>
